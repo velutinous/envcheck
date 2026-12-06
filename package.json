@@ -1,0 +1,15 @@
+{
+  "name": "@velutinous/envcheck",
+  "version": "0.1.0",
+  "description": "Audit a project's environment variables against .env.example — a Claude Code skill + CLI.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Luca",
+  "homepage": "https://github.com/velutinous/envcheck",
+  "repository": { "type": "git", "url": "https://github.com/velutinous/envcheck.git" },
+  "bin": { "envcheck": "scripts/envcheck.mjs" },
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test" },
+  "keywords": ["claude-code", "skill", "env", "dotenv", "configuration"],
+  "files": ["lib", "scripts", "skills", "commands", ".claude-plugin"]
+}
