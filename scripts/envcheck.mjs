@@ -15,6 +15,17 @@ import { findEnvVars, langForPath } from "../lib/scan.js";
 import { parseDotenv, renderExample } from "../lib/dotenv.js";
 import { compareEnv } from "../lib/compare.js";
 
+// --exit-zero: print the same report but always exit 0. The slash command
+// passes it, because Claude Code throws away the output of a command that
+// exits non-zero, and a report of problems is exactly what Claude should see.
+const EXIT_ZERO = process.argv.includes("--exit-zero");
+if (EXIT_ZERO) {
+  process.argv = process.argv.filter((arg) => arg !== "--exit-zero");
+  // Keep the whole report, error messages included, on stdout.
+  process.stderr.write = process.stdout.write.bind(process.stdout);
+}
+const exit = (code) => process.exit(EXIT_ZERO ? 0 : code);
+
 const SKIP = new Set([
   "node_modules", ".git", ".hg", ".svn", "dist", "build", "out", "coverage",
   ".next", ".nuxt", "vendor", "__pycache__", ".venv", "venv", ".cache",
@@ -55,6 +66,7 @@ function usage() {
       "  envcheck --generate     print a .env.example skeleton for every used variable",
       "  envcheck --write        append the missing variables to .env.example",
       "  envcheck --root DIR  --json",
+      "  envcheck --exit-zero    report undocumented variables but always exit 0",
       "",
     ].join("\n"),
   );
@@ -63,7 +75,7 @@ function usage() {
 const argv = process.argv.slice(2);
 if (argv.includes("-h") || argv.includes("--help")) {
   usage();
-  process.exit(0);
+  exit(0);
 }
 const rootIdx = argv.indexOf("--root");
 const root = rootIdx !== -1 ? argv[rootIdx + 1] : process.cwd();
@@ -95,14 +107,14 @@ const result = compareEnv(used, documented);
 
 if (argv.includes("--generate")) {
   process.stdout.write(renderExample(result.used));
-  process.exit(0);
+  exit(0);
 }
 
 if (argv.includes("--write")) {
   const target = examplePath || path.join(root, ".env.example");
   if (result.missing.length === 0 && examplePath) {
     process.stdout.write(`${path.basename(target)} already documents every used variable.\n`);
-    process.exit(0);
+    exit(0);
   }
   if (!examplePath) {
     writeFileSync(target, renderExample(result.used));
@@ -111,12 +123,12 @@ if (argv.includes("--write")) {
     appendFileSync(target, "\n# Added by envcheck\n" + result.missing.map((n) => `${n}=`).join("\n") + "\n");
     process.stdout.write(`Appended ${result.missing.length} missing variable(s) to ${path.basename(target)}.\n`);
   }
-  process.exit(0);
+  exit(0);
 }
 
 if (json) {
   process.stdout.write(JSON.stringify({ exampleFile: examplePath ? path.basename(examplePath) : null, ...result }, null, 2) + "\n");
-  process.exit(result.missing.length ? 1 : 0);
+  exit(result.missing.length ? 1 : 0);
 }
 
 // Human report.
@@ -130,4 +142,4 @@ if (result.unused.length) {
   for (const n of result.unused) process.stdout.write(`  - ${n}\n`);
 }
 if (!result.missing.length && !result.unused.length) process.stdout.write(`\nAll env vars are documented. ✓\n`);
-process.exit(result.missing.length ? 1 : 0);
+exit(result.missing.length ? 1 : 0);

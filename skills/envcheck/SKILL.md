@@ -1,6 +1,9 @@
 ---
 name: envcheck
 description: Use when adding environment variables, writing or updating a .env.example, or checking that a project's config is documented. Scans the code for every env var it reads and compares that to .env.example, flagging undocumented and stale ones.
+allowed-tools:
+  - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/envcheck.mjs" --json *)
+  - Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/envcheck.mjs" --generate *)
 ---
 
 # envcheck

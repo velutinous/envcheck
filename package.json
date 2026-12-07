@@ -1,6 +1,6 @@
 {
   "name": "@velutinous/envcheck",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Audit a project's environment variables against .env.example — a Claude Code skill + CLI.",
   "type": "module",
   "license": "MIT",

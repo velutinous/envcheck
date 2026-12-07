@@ -16,11 +16,13 @@ Possibly stale (documented but not used):
 ## Install
 
 ```
-/plugin marketplace add velutinous/envcheck
+/plugin marketplace add velutinous/claude-plugins
 /plugin install envcheck@velutinous
 ```
 
-Then ask Claude to "check the env vars", or run `/envcheck`.
+The first line adds [one marketplace](https://github.com/velutinous/claude-plugins) that holds all of my Claude Code plugins; you only need it once.
+
+Then ask Claude to "check the env vars", or run `/envcheck:envcheck`.
 
 ## What it finds
 
@@ -39,21 +41,28 @@ It detects environment-variable reads across languages:
 ## Generate or update the example
 
 ```
-envcheck --generate     # print a .env.example skeleton for every used var
-envcheck --write        # append the missing vars to .env.example
+npx -y github:velutinous/envcheck --generate     # print a .env.example skeleton for every used var
+npx -y github:velutinous/envcheck --write        # append the missing vars to .env.example
 ```
 
 It reads source and the example file only — never a real `.env` for values, and it never writes a secret into the example.
 
-## The `/envcheck` command and CLI
+## The `/envcheck:envcheck` command and CLI
 
 ```
-/envcheck               # audit and report
-/envcheck --generate
-envcheck --root path/to/project --json
+/envcheck:envcheck               # audit and report
+/envcheck:envcheck --generate
 ```
 
-Exit code is 1 when any variable is undocumented, so it works as a CI check.
+A plugin's command carries the plugin's name as a prefix; typing `/envcheck` finds it in the menu.
+
+From a shell, with nothing to install:
+
+```
+npx -y github:velutinous/envcheck --root path/to/project --json
+```
+
+The CLI's exit code is 1 when any variable is undocumented, so it works as a CI check.
 
 ## What it is not
 
